@@ -1,0 +1,6 @@
+{
+  "name": "Meri Pobo TI — Gestão de Infraestrutura e Acessos",
+  "description": "Sistema corporativo de gestão de TI, credenciais, pontos de acesso, CFTV, ativos de rede, impressoras, telefonia e inventário da Meri Pobo Agropecuária Ltda.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,29 @@
+Meri Pobo TI — Instalador Windows (.exe)
+========================================
+
+1. COMO GERAR E INSTALAR (.exe):
+   - Extraia todo o conteudo deste ZIP em uma pasta no Windows.
+   - De dois cliques em "compilar_instalador.bat".
+   - Ao terminar, a pasta "output" abrira automaticamente com estes arquivos:
+       * output\Instalador_MeriPoboTI.exe  -> Instalador unico (use para instalar ou ENVIAR para outra pessoa!)
+       * output\Atualizador_MeriPoboTI.exe -> Atualizador rapido (para quem ja tem instalado)
+       * bin\MeriPoboTI.exe                -> Versao portatil (roda direto sem instalar)
+
+   IMPORTANTE: Para enviar para outro computador, envie APENAS o arquivo
+   "output\Instalador_MeriPoboTI.exe" — ele ja contem todo o programa dentro.
+
+2. ATUALIZACAO RAPIDA (SEM DESINSTALAR):
+   - Se voce ja tem o Meri Pobo TI instalado e quer atualizar mantendo login
+     e configuracoes, de dois cliques em "atualizar_agora.bat" (ou abra o
+     output\Atualizador_MeriPoboTI.exe).
+
+3. PROGRAMA 100% EMBUTIDO (SEM LOGIN DO GOOGLE AI STUDIO):
+   - Por padrao (url_sistema.txt = EMBUTIDO), o aplicativo compilado roda
+     diretamente dentro do proprio MeriPoboTI.exe (em http://localhost:47832/),
+     com ping local na rede e envio direto de relatorios por SMTP criptografado.
+
+4. LOGIN DA EQUIPE:
+   - Use o e-mail: gestaotimp@gmail.com
+   - Tudo sincroniza em tempo real entre os computadores da TI e o aplicativo APK.
+
+Sistema Criado por James

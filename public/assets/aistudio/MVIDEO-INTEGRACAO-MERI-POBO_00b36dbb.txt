@@ -1,0 +1,45 @@
+============================================================
+  INTEGRACAO MVIDEO SECURITY (v1.5.4) NO MERI POBO TI
+============================================================
+
+Arquivos prontos dentro do MVideo-Security-Completo.zip (v1.5.4):
+
+1) electron/mvideo-engine.cjs        -> copiar para electron/mvideo-engine.cjs
+2) electron/preload.cjs              -> copiar como electron/mvideo-preload.cjs
+3) build/icon.ico                    -> copiar para mvideo/icon.ico
+4) dist/                             -> copiar para mvideo/dist/
+5) update-manifest.json              -> copiar para mvideo/update-manifest.json
+6) package.json (opcional)           -> copiar para mvideo/package.json
+7) go2rtc/go2rtc.exe                 -> copiar para go2rtc/go2rtc.exe
+
+No package.json do Meri Pobo TI (secao "build"):
+- Manter "asar": false
+- Adicionar em "extraResources":
+    { "from": "mvideo", "to": "mvideo", "filter": ["**/*"] },
+    { "from": "go2rtc", "to": "go2rtc", "filter": ["**/*"] }
+
+No electron/main.cjs do Meri Pobo TI:
+  const mvideo = require('./mvideo-engine.cjs');
+
+  // Dentro de app.whenReady().then(...)
+  mvideo.registerMVideoIpc();
+  ipcMain.handle('gestor:open-mvideo', () => {
+    mvideo.openMVideoWindow({ parentWindow: mainWindow });
+    return { ok: true };
+  });
+
+  // Dentro de app.on('before-quit', ...)
+  mvideo.stopMVideoEngine();
+
+No electron/preload.cjs do Meri Pobo TI:
+  openMVideo: () => ipcRenderer.invoke('gestor:open-mvideo'),
+
+No 4o card ("MVideo Security") da tela inicial do Meri Pobo TI:
+  onClick={() => window.gestorDesktop?.openMVideo?.()}
+
+IMPORTANTE:
+- Todos os 13 DVRs continuam salvos em C:\MVideoSecurity\dados\config.json
+- As atualizacoes individuais (.zip) do MVideo Security continuam funcionando
+  normalmente na aba Atualizar, gravando APENAS em C:\MVideoSecurity\atualizacoes\dist\
+  (NUNCA sobrescreve os arquivos do Meri Pobo TI).
+- Ao fechar a janela do MVideo Security, apenas o go2rtc para; o Meri Pobo TI continua aberto.

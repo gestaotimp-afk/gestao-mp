@@ -1,0 +1,571 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'gestaotimp@gmail.com' ||
+        request.auth.token.email == 'gestaotimp@outlook.com.br' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidModuleId(m) {
+      return isValidStr(m, 1, 64) && m.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidUserPublic(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && isValidStr(data.displayName, 1, 120)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivate(data) {
+      return data.keys().hasAll(['uid', 'email', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'updatedAt'])
+        && isValidId(data.uid)
+        && isValidStr(data.email, 3, 254)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTiRecord(data) {
+      return data.keys().hasAll([
+          'ownerId', 'moduleId', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8',
+          'status', 'notes', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'moduleId', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8',
+          'status', 'notes', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && isValidModuleId(data.moduleId)
+        && isValidStr(data.c1, 1, 300)
+        && isValidStr(data.c2, 0, 300)
+        && isValidStr(data.c3, 0, 300)
+        && isValidStr(data.c4, 0, 300)
+        && isValidStr(data.c5, 0, 300)
+        && isValidStr(data.c6, 0, 300)
+        && isValidStr(data.c7, 0, 300)
+        && isValidStr(data.c8, 0, 300)
+        && data.status in ['normal', 'alerta', 'desativado']
+        && isValidStr(data.notes, 0, 1000)
+        && data.sortOrder is int
+        && data.sortOrder >= 0
+        && data.sortOrder <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTiPlan(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'category', 'unit', 'priority', 'status',
+          'responsible', 'targetDate', 'problemDescription', 'solutionDetails',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'category', 'unit', 'priority', 'status',
+          'responsible', 'targetDate', 'monthRef', 'problemDescription', 'solutionDetails',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && isValidStr(data.title, 1, 200)
+        && data.category in ['planejamento', 'planejamento_mensal', 'solucao', 'melhoria', 'manutencao']
+        && data.unit in ['JAG', 'LIM', 'AMBAS']
+        && data.priority in ['alta', 'media', 'baixa']
+        && data.status in ['pendente', 'em_andamento', 'concluido', 'arquivado']
+        && isValidStr(data.responsible, 0, 120)
+        && isValidStr(data.targetDate, 0, 40)
+        && (!('monthRef' in data) || isValidStr(data.monthRef, 0, 10))
+        && isValidStr(data.problemDescription, 0, 1500)
+        && isValidStr(data.solutionDetails, 0, 2000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomModule(data) {
+      return data.keys().hasAll([
+          'ownerId', 'moduleId', 'title', 'description', 'theme',
+          'columnLabels', 'notesLabel', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'moduleId', 'title', 'description', 'theme',
+          'columnLabels', 'notesLabel', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && isValidModuleId(data.moduleId)
+        && isValidStr(data.title, 1, 100)
+        && isValidStr(data.description, 0, 240)
+        && data.theme in ['green', 'blue', 'amber']
+        && data.columnLabels is list
+        && data.columnLabels.size() >= 1
+        && data.columnLabels.size() <= 8
+        && isValidStr(data.columnLabels[0], 1, 80)
+        && isValidStr(data.notesLabel, 0, 80)
+        && data.sortOrder is int
+        && data.sortOrder >= 0
+        && data.sortOrder <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTiTicket(data) {
+      return data.keys().hasAll([
+          'ownerId', 'ticketCode', 'requesterName', 'requesterContact',
+          'unit', 'sector', 'category', 'urgency', 'title', 'description',
+          'status', 'assignedTo', 'resolution', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'ticketCode', 'osCode', 'requesterName', 'requesterContact',
+          'unit', 'sector', 'category', 'urgency', 'title', 'description',
+          'status', 'assignedTo', 'resolution', 'internalReport', 'attachmentsCount', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && isValidStr(data.ticketCode, 3, 20)
+        && data.ticketCode.matches('^CH-[A-Z0-9]+$')
+        && (!('osCode' in data) || (isValidStr(data.osCode, 5, 20) && data.osCode.matches('^OS - [0-9]{2,6}$')))
+        && isValidStr(data.requesterName, 1, 120)
+        && isValidStr(data.requesterContact, 0, 80)
+        && data.unit in ['JAG', 'LIM', 'AMBAS']
+        && isValidStr(data.sector, 1, 100)
+        && data.category in [
+          'computador', 'rede_internet', 'impressora',
+          'sistema_acesso', 'cameras_cftv', 'telefonia_ramal', 'outros'
+        ]
+        && data.urgency in ['baixa', 'media', 'alta', 'critica']
+        && isValidStr(data.title, 1, 180)
+        && isValidStr(data.description, 0, 2000)
+        && data.status in ['aberto', 'em_atendimento', 'aguardando_usuario', 'resolvido', 'cancelado']
+        && isValidStr(data.assignedTo, 0, 120)
+        && isValidStr(data.resolution, 0, 2000)
+        && (!('internalReport' in data) || isValidStr(data.internalReport, 0, 2000))
+        && (!('attachmentsCount' in data) || (data.attachmentsCount is int && data.attachmentsCount >= 0 && data.attachmentsCount <= 10))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTiTicketAttachment(data) {
+      return data.keys().hasAll([
+          'ownerId', 'ticketId', 'fileName', 'mimeType',
+          'kind', 'storageType', 'url', 'sizeBytes', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'ticketId', 'fileName', 'mimeType',
+          'kind', 'storageType', 'url', 'sizeBytes', 'createdAt'
+        ])
+        && isValidId(data.ownerId)
+        && isValidId(data.ticketId)
+        && isValidStr(data.fileName, 1, 140)
+        && isValidStr(data.mimeType, 5, 80)
+        && data.mimeType.matches('^(image|video)/[a-zA-Z0-9.+\\-]+$')
+        && data.kind in ['image', 'video']
+        && data.storageType in ['storage', 'inline']
+        && isValidStr(data.url, 1, 900000)
+        && data.sizeBytes is int
+        && data.sizeBytes >= 1
+        && data.sizeBytes <= 52428800
+        && data.createdAt is timestamp;
+    }
+
+    function isValidTiTicketMessage(data) {
+      return data.keys().hasAll([
+          'ticketId', 'senderRole', 'senderName', 'statusAtSend', 'body', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ticketId', 'senderRole', 'senderName', 'statusAtSend', 'body', 'createdAt'
+        ])
+        && isValidId(data.ticketId)
+        && data.senderRole in ['admin', 'collaborator']
+        && isValidStr(data.senderName, 1, 120)
+        && data.statusAtSend in ['aberto', 'em_atendimento', 'aguardando_usuario', 'resolvido', 'cancelado']
+        && isValidStr(data.body, 1, 2000)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSeedSentinel(data) {
+      return data.keys().hasAll(['ownerId', 'seededCount', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'seededCount', 'createdAt'])
+        && isValidId(data.ownerId)
+        && data.seededCount is int
+        && data.seededCount >= 0
+        && data.seededCount <= 10000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidTiCounter(data) {
+      return data.keys().hasAll(['lastNumber', 'updatedAt'])
+        && data.keys().hasOnly(['lastNumber', 'updatedAt'])
+        && data.lastNumber is int
+        && data.lastNumber >= 0
+        && data.lastNumber <= 1000000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTimeStr(val) {
+      return val is string && (
+        val == '' ||
+        (val.size() == 5 && val.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'))
+      );
+    }
+
+    function isValidTiOvertimeEntry(data) {
+      return data.keys().hasAll([
+          'ownerId', 'monthRef', 'year', 'day', 'employeeId',
+          'entrada1', 'saida1', 'entrada2', 'saida2',
+          'hourType', 'manualMinutes', 'compensations', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'monthRef', 'year', 'day', 'employeeId',
+          'entrada1', 'saida1', 'entrada2', 'saida2',
+          'hourType', 'manualMinutes', 'compensations', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && isValidStr(data.monthRef, 7, 7)
+        && data.monthRef.matches('^20[2-3][0-9]-(0[1-9]|1[0-2])$')
+        && data.year is int
+        && data.year >= 2026
+        && data.year <= 2035
+        && data.day is int
+        && data.day >= 1
+        && data.day <= 31
+        && data.employeeId in ['jose_james', 'antonio_lucas', 'hugo_silva']
+        && isValidTimeStr(data.entrada1)
+        && isValidTimeStr(data.saida1)
+        && isValidTimeStr(data.entrada2)
+        && isValidTimeStr(data.saida2)
+        && data.hourType in ['auto', 'he50', 'he100']
+        && data.manualMinutes is int
+        && data.manualMinutes >= 0
+        && data.manualMinutes <= 1440
+        && isValidStr(data.compensations, 0, 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (userId == request.auth.uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && (userId == request.auth.uid || isAdmin())
+        && isValidUserPublic(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isValidUserPublic(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (userId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']))
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+
+      match /private/{docId} {
+        allow get: if isSignedIn() && isValidId(userId) && docId == 'info' && (userId == request.auth.uid || isAdmin());
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && docId == 'info'
+          && (userId == request.auth.uid || isAdmin())
+          && isValidUserPrivate(incoming())
+          && incoming().uid == userId
+          && incoming().updatedAt == request.time;
+        allow update: if isSignedIn()
+          && isValidId(userId)
+          && docId == 'info'
+          && isValidUserPrivate(incoming())
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && (
+            isAdmin() ||
+            (userId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt']))
+          );
+        allow delete: if isAdmin() && isValidId(userId) && isValidId(docId) && docId == 'info';
+      }
+    }
+
+    match /admins/{userId} {
+      allow get: if isVerified() && isValidId(userId) && (userId == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+
+    match /ti_records/{recordId} {
+      allow get: if isAdmin() && isValidId(recordId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(recordId)
+        && isValidTiRecord(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(recordId)
+        && isValidTiRecord(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'moduleId', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8',
+          'status', 'notes', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(recordId);
+    }
+
+    match /ti_plans/{planId} {
+      allow get: if isAdmin() && isValidId(planId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(planId)
+        && isValidTiPlan(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(planId)
+        && isValidTiPlan(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'unit', 'priority', 'status',
+          'responsible', 'targetDate', 'monthRef', 'problemDescription', 'solutionDetails',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(planId);
+    }
+
+    match /ti_custom_modules/{moduleDocId} {
+      allow get: if isAdmin() && isValidId(moduleDocId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(moduleDocId)
+        && isValidCustomModule(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(moduleDocId)
+        && isValidCustomModule(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().moduleId == existing().moduleId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'description', 'theme', 'columnLabels', 'notesLabel', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(moduleDocId);
+    }
+
+    match /ti_tickets/{ticketId} {
+      allow get: if isSignedIn() && isValidId(ticketId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn()
+        && isValidId(ticketId)
+        && isValidTiTicket(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'aberto'
+        && incoming().assignedTo == ''
+        && incoming().resolution == ''
+        && (!('internalReport' in incoming()) || isAdmin() || incoming().internalReport == '')
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(ticketId)
+        && isValidTiTicket(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().ticketCode == existing().ticketCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().ownerId == request.auth.uid
+            && existing().status in ['aberto', 'aguardando_usuario']
+            && (incoming().status == existing().status || incoming().status == 'cancelado')
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'requesterName', 'requesterContact', 'unit', 'sector',
+              'category', 'urgency', 'title', 'description', 'attachmentsCount', 'status', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(ticketId);
+
+      match /attachments/{attachmentId} {
+        allow get: if isSignedIn()
+          && isValidId(ticketId)
+          && isValidId(attachmentId)
+          && (
+            isAdmin() ||
+            (
+              exists(/databases/$(database)/documents/ti_tickets/$(ticketId)) &&
+              get(/databases/$(database)/documents/ti_tickets/$(ticketId)).data.ownerId == request.auth.uid
+            )
+          );
+        allow list: if isSignedIn()
+          && isValidId(ticketId)
+          && (
+            isAdmin() ||
+            (
+              exists(/databases/$(database)/documents/ti_tickets/$(ticketId)) &&
+              get(/databases/$(database)/documents/ti_tickets/$(ticketId)).data.ownerId == request.auth.uid
+            )
+          );
+        allow create: if isSignedIn()
+          && isValidId(ticketId)
+          && isValidId(attachmentId)
+          && isValidTiTicketAttachment(incoming())
+          && incoming().ownerId == request.auth.uid
+          && incoming().ticketId == ticketId
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/ti_tickets/$(ticketId))
+          && (
+            isAdmin() ||
+            (
+              get(/databases/$(database)/documents/ti_tickets/$(ticketId)).data.ownerId == request.auth.uid &&
+              get(/databases/$(database)/documents/ti_tickets/$(ticketId)).data.status in ['aberto', 'aguardando_usuario']
+            )
+          );
+        allow update: if false;
+        allow delete: if isSignedIn()
+          && isValidId(ticketId)
+          && isValidId(attachmentId)
+          && (
+            isAdmin() ||
+            (
+              exists(/databases/$(database)/documents/ti_tickets/$(ticketId)) &&
+              get(/databases/$(database)/documents/ti_tickets/$(ticketId)).data.ownerId == request.auth.uid &&
+              get(/databases/$(database)/documents/ti_tickets/$(ticketId)).data.status in ['aberto', 'aguardando_usuario']
+            )
+          );
+      }
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn()
+          && isValidId(ticketId)
+          && isValidId(messageId)
+          && (
+            isAdmin() ||
+            (
+              exists(/databases/$(database)/documents/ti_tickets/$(ticketId)) &&
+              get(/databases/$(database)/documents/ti_tickets/$(ticketId)).data.ownerId == request.auth.uid
+            )
+          );
+        allow list: if isSignedIn()
+          && isValidId(ticketId)
+          && (
+            isAdmin() ||
+            (
+              exists(/databases/$(database)/documents/ti_tickets/$(ticketId)) &&
+              get(/databases/$(database)/documents/ti_tickets/$(ticketId)).data.ownerId == request.auth.uid
+            )
+          );
+        allow create: if isSignedIn()
+          && isValidId(ticketId)
+          && isValidId(messageId)
+          && isValidTiTicketMessage(incoming())
+          && incoming().ticketId == ticketId
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/ti_tickets/$(ticketId))
+          && (
+            (isAdmin() && incoming().senderRole == 'admin') ||
+            (
+              incoming().senderRole == 'collaborator' &&
+              get(/databases/$(database)/documents/ti_tickets/$(ticketId)).data.ownerId == request.auth.uid &&
+              get(/databases/$(database)/documents/ti_tickets/$(ticketId)).data.status in ['aberto', 'em_atendimento', 'aguardando_usuario']
+            )
+          );
+        allow update: if false;
+        allow delete: if isAdmin() && isValidId(ticketId) && isValidId(messageId);
+      }
+    }
+
+    match /ti_seed_status/{userId} {
+      allow get: if isAdmin() && isValidId(userId);
+      allow create: if isAdmin()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidSeedSentinel(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /ti_counters/{counterId} {
+      allow get: if isSignedIn() && isValidId(counterId) && counterId == 'tickets';
+      allow list: if false;
+      allow create: if isSignedIn()
+        && isValidId(counterId)
+        && counterId == 'tickets'
+        && isValidTiCounter(incoming())
+        && incoming().updatedAt == request.time
+        && (isAdmin() || incoming().lastNumber == 1);
+      allow update: if isSignedIn()
+        && isValidId(counterId)
+        && counterId == 'tickets'
+        && isValidTiCounter(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['lastNumber', 'updatedAt'])
+        && (
+          isAdmin() ||
+          incoming().lastNumber == existing().lastNumber + 1
+        );
+      allow delete: if false;
+    }
+
+    match /ti_overtime_entries/{entryId} {
+      allow get: if isAdmin() && isValidId(entryId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(entryId)
+        && isValidTiOvertimeEntry(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(entryId)
+        && isValidTiOvertimeEntry(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().monthRef == existing().monthRef
+        && incoming().year == existing().year
+        && incoming().day == existing().day
+        && incoming().employeeId == existing().employeeId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(entryId);
+    }
+  }
+}

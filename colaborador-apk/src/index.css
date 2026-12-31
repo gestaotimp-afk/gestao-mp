@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #090e1a;
+    color: #f1f5f9;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  *::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes portalNetworkGlow {
+  0% {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+}
+
+@keyframes portalScannerBeam {
+  0% {
+    opacity: 0;
+    transform: translateY(-10vh);
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(108vh);
+  }
+}
+
+@keyframes portalScannerGrid {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0.14;
+  }
+}
+
+@keyframes portalLogoScannerZoom {
+  0% {
+    opacity: 0;
+    transform: scale(0.88);
+    filter: brightness(0.75);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.03);
+    filter: brightness(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes portalEmblemSheen {
+  0% {
+    opacity: 0;
+    transform: translateX(-160%) rotate(25deg);
+  }
+  25% {
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(180%) rotate(25deg);
+  }
+}
+
+@keyframes portalCardRimPulse {
+  0% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes portalContentFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-portal-glow {
+  animation: portalNetworkGlow 2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-portal-scanner-beam {
+  animation: portalScannerBeam 2.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-portal-scanner-grid {
+  animation: portalScannerGrid 2.6s ease-out both;
+}
+
+.animate-portal-logo-scanner {
+  animation: portalLogoScannerZoom 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+  will-change: transform, opacity, filter;
+}
+
+.animate-portal-emblem-sheen {
+  animation: portalEmblemSheen 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.85s both;
+  will-change: transform, opacity;
+}
+
+.animate-portal-card-rim {
+  animation: portalCardRimPulse 1.6s ease-in-out 0.95s both;
+}
+
+.animate-portal-title {
+  animation: portalContentFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+}
+
+.animate-portal-card-1 {
+  animation: portalContentFadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.65s both;
+}
+
+.animate-portal-footer {
+  animation: portalContentFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.95s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-portal-glow,
+  .animate-portal-scanner-beam,
+  .animate-portal-scanner-grid,
+  .animate-portal-logo-scanner,
+  .animate-portal-emblem-sheen,
+  .animate-portal-card-rim,
+  .animate-portal-title,
+  .animate-portal-card-1,
+  .animate-portal-footer {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .animate-portal-scanner-beam,
+  .animate-portal-emblem-sheen {
+    display: none;
+  }
+}

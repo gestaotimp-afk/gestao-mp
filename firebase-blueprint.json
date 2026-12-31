@@ -1,0 +1,566 @@
+{
+  "entities": {
+    "UserPublic": {
+      "title": "UserPublic",
+      "description": "Public non-PII user profile document for workspace identity.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the operator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update."
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Isolated private PII document for authenticated user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "TiRecord": {
+      "title": "TiRecord",
+      "description": "Structured IT infrastructure, credential, or asset record belonging to one of the 13 Meri Pobo TI modules.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "moduleId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "c1": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "c2": { "type": "string", "maxLength": 300 },
+        "c3": { "type": "string", "maxLength": 300 },
+        "c4": { "type": "string", "maxLength": 300 },
+        "c5": { "type": "string", "maxLength": 300 },
+        "c6": { "type": "string", "maxLength": 300 },
+        "c7": { "type": "string", "maxLength": 300 },
+        "c8": { "type": "string", "maxLength": 300 },
+        "status": {
+          "type": "string",
+          "enum": ["normal", "alerta", "desativado"]
+        },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "moduleId",
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "status",
+        "notes",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TiPlan": {
+      "title": "TiPlan",
+      "description": "IT planning, infrastructure project, improvement, or documented technical solution.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "category": {
+          "type": "string",
+          "enum": ["planejamento", "planejamento_mensal", "solucao", "melhoria", "manutencao"]
+        },
+        "unit": {
+          "type": "string",
+          "enum": ["JAG", "LIM", "AMBAS"]
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["alta", "media", "baixa"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pendente", "em_andamento", "concluido", "arquivado"]
+        },
+        "responsible": { "type": "string", "maxLength": 120 },
+        "targetDate": { "type": "string", "maxLength": 40 },
+        "monthRef": { "type": "string", "maxLength": 10 },
+        "problemDescription": { "type": "string", "maxLength": 1500 },
+        "solutionDetails": { "type": "string", "maxLength": 2000 },
+        "attachmentsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "category",
+        "unit",
+        "priority",
+        "status",
+        "responsible",
+        "targetDate",
+        "problemDescription",
+        "solutionDetails",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TiPlanAttachment": {
+      "title": "TiPlanAttachment",
+      "description": "Photo or video evidence attached to an IT maintenance task or project.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "planId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "mimeType": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 80,
+          "pattern": "^(image|video)/[a-zA-Z0-9.+\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["image", "video"]
+        },
+        "storageType": {
+          "type": "string",
+          "enum": ["storage", "inline"]
+        },
+        "url": { "type": "string", "minLength": 1, "maxLength": 900000 },
+        "sizeBytes": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "planId",
+        "fileName",
+        "mimeType",
+        "kind",
+        "storageType",
+        "url",
+        "sizeBytes",
+        "createdAt"
+      ]
+    },
+    "TiCustomModule": {
+      "title": "TiCustomModule",
+      "description": "Dynamically created IT module/topic generated automatically when importing multi-tab spreadsheets.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "moduleId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 240 },
+        "theme": {
+          "type": "string",
+          "enum": ["green", "blue", "amber"]
+        },
+        "columnLabels": {
+          "type": "array",
+          "description": "Ordered list of 1 to 8 column headers inferred from the imported Excel sheet."
+        },
+        "notesLabel": { "type": "string", "maxLength": 80 },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "moduleId",
+        "title",
+        "description",
+        "theme",
+        "columnLabels",
+        "notesLabel",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TiTicket": {
+      "title": "TiTicket",
+      "description": "IT support service ticket opened by collaborators and tracked/resolved by the IT team.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ticketCode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 20,
+          "pattern": "^CH-[A-Z0-9]+$"
+        },
+        "osCode": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^OS - [0-9]{2,6}$",
+          "description": "Synchronized sequential OS code (e.g., OS - 01) shared between ADM and APK."
+        },
+        "requesterName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "requesterContact": { "type": "string", "maxLength": 80 },
+        "unit": {
+          "type": "string",
+          "enum": ["JAG", "LIM", "AMBAS"]
+        },
+        "sector": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "computador",
+            "rede_internet",
+            "impressora",
+            "sistema_acesso",
+            "cameras_cftv",
+            "telefonia_ramal",
+            "outros"
+          ]
+        },
+        "urgency": {
+          "type": "string",
+          "enum": ["baixa", "media", "alta", "critica"]
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "status": {
+          "type": "string",
+          "enum": ["aberto", "em_atendimento", "aguardando_usuario", "resolvido", "cancelado"]
+        },
+        "assignedTo": { "type": "string", "maxLength": 120 },
+        "resolution": { "type": "string", "maxLength": 2000 },
+        "internalReport": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Internal TI report note written upon finalization (used in PDF/OS reports, not sent to collaborator chat)."
+        },
+        "attachmentsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "ticketCode",
+        "requesterName",
+        "requesterContact",
+        "unit",
+        "sector",
+        "category",
+        "urgency",
+        "title",
+        "description",
+        "status",
+        "assignedTo",
+        "resolution",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TiTicketAttachment": {
+      "title": "TiTicketAttachment",
+      "description": "Screenshot image or video attachment associated with an IT support ticket.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ticketId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "mimeType": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 80,
+          "pattern": "^(image|video)/[a-zA-Z0-9.+\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["image", "video"]
+        },
+        "storageType": {
+          "type": "string",
+          "enum": ["storage", "inline"]
+        },
+        "url": { "type": "string", "minLength": 1, "maxLength": 900000 },
+        "sizeBytes": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "ticketId",
+        "fileName",
+        "mimeType",
+        "kind",
+        "storageType",
+        "url",
+        "sizeBytes",
+        "createdAt"
+      ]
+    },
+    "TiTicketMessage": {
+      "title": "TiTicketMessage",
+      "description": "Real-time status update or message sent between IT administration and the collaborator for a ticket.",
+      "type": "object",
+      "properties": {
+        "ticketId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderRole": {
+          "type": "string",
+          "enum": ["admin", "collaborator"]
+        },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "statusAtSend": {
+          "type": "string",
+          "enum": ["aberto", "em_atendimento", "aguardando_usuario", "resolvido", "cancelado"]
+        },
+        "body": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ticketId",
+        "senderRole",
+        "senderName",
+        "statusAtSend",
+        "body",
+        "createdAt"
+      ]
+    },
+    "SeedSentinel": {
+      "title": "SeedSentinel",
+      "description": "Tracks whether initial spreadsheet data was imported for an owner.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "seededCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "seededCount", "createdAt"]
+    },
+    "TiCounter": {
+      "title": "TiCounter",
+      "description": "Atomic sequential counter for shared OS numbering (OS - 01, OS - 02, ...) between ADM and APK.",
+      "type": "object",
+      "properties": {
+        "lastNumber": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["lastNumber", "updatedAt"]
+    },
+    "TiOvertimeEntry": {
+      "title": "TiOvertimeEntry",
+      "description": "Daily overtime / time bank entry for TI team collaborators across months and years.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "monthRef": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^20[2-3][0-9]-(0[1-9]|1[0-2])$"
+        },
+        "year": { "type": "integer" },
+        "day": { "type": "integer" },
+        "employeeId": {
+          "type": "string",
+          "enum": ["jose_james", "antonio_lucas", "hugo_silva"]
+        },
+        "entrada1": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^(|([01][0-9]|2[0-3]):[0-5][0-9])$"
+        },
+        "saida1": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^(|([01][0-9]|2[0-3]):[0-5][0-9])$"
+        },
+        "entrada2": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^(|([01][0-9]|2[0-3]):[0-5][0-9])$"
+        },
+        "saida2": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^(|([01][0-9]|2[0-3]):[0-5][0-9])$"
+        },
+        "hourType": {
+          "type": "string",
+          "enum": ["auto", "he50", "he100"]
+        },
+        "manualMinutes": { "type": "integer" },
+        "compensations": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "monthRef",
+        "year",
+        "day",
+        "employeeId",
+        "entrada1",
+        "saida1",
+        "entrada2",
+        "saida2",
+        "hourType",
+        "manualMinutes",
+        "compensations",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "Non-PII profile document keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private PII document (email) strictly restricted to the owning user or admin."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "Admin role marker collection."
+    },
+    "/ti_records/{recordId}": {
+      "schema": { "$ref": "#/entities/TiRecord" },
+      "description": "All IT inventory and credential records across built-in and custom imported modules."
+    },
+    "/ti_custom_modules/{moduleDocId}": {
+      "schema": { "$ref": "#/entities/TiCustomModule" },
+      "description": "Custom topics/tabs dynamically created when importing Excel workbooks."
+    },
+    "/ti_plans/{planId}": {
+      "schema": { "$ref": "#/entities/TiPlan" },
+      "description": "IT plannings, improvements, and technical solutions synchronized in real time."
+    },
+    "/ti_plans/{planId}/attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/TiPlanAttachment" },
+      "description": "Photo and video evidence attachments belonging to a parent IT maintenance task."
+    },
+    "/ti_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/TiTicket" },
+      "description": "Collaborator IT support tickets synchronized in real time between requester and IT admin."
+    },
+    "/ti_tickets/{ticketId}/attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/TiTicketAttachment" },
+      "description": "Screenshot and video attachments belonging to a parent IT support ticket."
+    },
+    "/ti_tickets/{ticketId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/TiTicketMessage" },
+      "description": "Attendance messages sent from TI Admins to the collaborator app (and collaborator replies)."
+    },
+    "/ti_seed_status/{userId}": {
+      "schema": { "$ref": "#/entities/SeedSentinel" },
+      "description": "Idempotency sentinel tracking initial spreadsheet import per user."
+    },
+    "/ti_counters/{counterId}": {
+      "schema": { "$ref": "#/entities/TiCounter" },
+      "description": "Shared sequential counter document (ti_counters/tickets) used to synchronize OS numbering between ADM and APK."
+    },
+    "/ti_overtime_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/TiOvertimeEntry" },
+      "description": "Daily overtime / time bank entries for the 3 TI staff members synchronized in real time."
+    }
+  }
+}
